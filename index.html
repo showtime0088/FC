@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>指尖竞技公会第40届杯赛</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: -apple-system, "PingFang SC", "Helvetica Neue", sans-serif;
+    background: linear-gradient(135deg, #1a0a3e 0%, #2d1566 50%, #1a0a3e 100%);
+    min-height: 100vh; display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    color: #fff; user-select: none; -webkit-user-select: none;
+    padding: 20px;
+  }
+  .title { font-size: 22px; font-weight: 600; margin-bottom: 4px; text-align: center; }
+  .subtitle {
+    font-size: 13px; color: rgba(255,255,255,0.5); margin-bottom: 24px;
+    display: flex; align-items: center; gap: 10px; text-align: center;
+  }
+  .subtitle::before, .subtitle::after {
+    content: ""; width: 36px; height: 1px; background: rgba(255,255,255,0.2);
+  }
+  .card {
+    width: 260px; height: 320px; margin: 0 auto 20px;
+    background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 20px; cursor: pointer; position: relative;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    transition: transform 0.15s ease; backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    -webkit-tap-highlight-color: transparent;
+  }
+  .card:active { transform: scale(0.96); }
+  .flag { font-size: 88px; line-height: 1; margin-bottom: 10px; transition: opacity 0.2s; }
+  .num {
+    position: absolute; top: 14px; right: 16px;
+    font-size: 13px; font-weight: 500; color: rgba(255,255,255,0.4);
+    background: rgba(255,255,255,0.08); border-radius: 8px;
+    padding: 2px 10px;
+  }
+  .name { font-size: 22px; font-weight: 600; transition: opacity 0.2s; }
+  .stars { font-size: 14px; color: #f5a623; margin-top: 8px; letter-spacing: 2px; }
+  .ready .flag { opacity: 0.15; }
+  .ready .name { opacity: 0.3; }
+  .hint { font-size: 13px; color: rgba(255,255,255,0.35); margin-bottom: 20px; }
+  .history {
+    display: flex; flex-wrap: wrap; gap: 6px; justify-content: center;
+    max-width: 340px; margin: 0 auto;
+  }
+  .pill {
+    font-size: 12px; padding: 4px 10px; border-radius: 999px;
+    background: rgba(255,255,255,0.08); color: rgba(255,255,255,0.6);
+    border: 1px solid rgba(255,255,255,0.08); white-space: nowrap;
+  }
+  @keyframes pop {
+    0% { transform: scale(0.7); opacity: 0; }
+    100% { transform: scale(1); opacity: 1; }
+  }
+  .reveal .flag, .reveal .name { animation: pop 0.25s ease-out; }
+</style>
+</head>
+<body>
+<p class="title">指尖竞技公会第40届杯赛</p>
+<p class="subtitle">随机抽取参赛球队</p>
+<div class="card ready" id="card" onclick="spin()">
+  <div class="num" id="num">?</div>
+  <div class="flag" id="flag">⚽</div>
+  <p class="name" id="name">点击抽取</p>
+  <div class="stars" id="stars"></div>
+</div>
+<p class="hint">点击卡片随机抽取球队</p>
+<div class="history" id="history"></div>
+
+<script>
+var T=[
+["梦想者联盟","⚽",5],["法国","🇫🇷",5],["西班牙","🇪🇸",5],["阿根廷","🇦🇷",5],["英格兰","🏴󠁧󠁢󠁥󠁮󠁧󠁿",5],["葡萄牙","🇵🇹",5],["巴西","🇧🇷",5],["荷兰","🇳🇱",5],
+["摩洛哥","🇲🇦",4.5],["比利时","🇧🇪",4.5],["德国","🇩🇪",4.5],["克罗地亚","🇭🇷",4.5],["哥伦比亚","🇨🇴",4.5],["塞内加尔","🇸🇳",4.5],["墨西哥","🇲🇽",4.5],["美国","🇺🇸",4.5],
+["乌拉圭","🇺🇾",4],["日本","🇯🇵",4],["瑞士","🇨🇭",4],["海地","🇭🇹",4],["土耳其","🇹🇷",4],["厄瓜多尔","🇪🇨",4],["奥地利","🇦🇹",4],["韩国","🇰🇷",4],
+["澳大利亚","🇦🇺",4],["新西兰","🇳🇿",4],["埃及","🇪🇬",4],["加拿大","🇨🇦",4],["挪威","🇳🇴",4],["巴拿马","🇵🇦",4],["科特迪瓦","🇨🇮",4],["瑞典","🇸🇪",4],
+["巴拉圭","🇵🇾",3.5],["捷克","🇨🇿",3.5],["苏格兰","🏴󠁧󠁢󠁳󠁣󠁴󠁿",3.5],["突尼斯","🇹🇳",3.5],["刚果民主共和国","🇨🇩",3.5],["乌兹别克斯坦","🇺🇿",3.5],["卡塔尔","🇶🇦",3.5],["南非","🇿🇦",3.5],
+["沙特阿拉伯","🇸🇦",3],["波黑","🇧🇦",3],["佛得角群岛","🇨🇻",3],["加纳","🇬🇭",3],["丹麦","🇩🇰",3],["芬兰","🇫🇮",3],["匈牙利","🇭🇺",3],["冰岛","🇮🇸",3],
+["印度尼西亚","🇮🇩",3],["意大利","🇮🇹",5],["北爱尔兰","🇬🇧",3],["波兰","🇵🇱",3],["爱尔兰","🇮🇪",3],["罗马尼亚","🇷🇴",3],["乌克兰","🇺🇦",3],["威尔士","🏴󠁧󠁢󠁷󠁬󠁳󠁿",3]
+];
+var hist=[];
+function spin(){
+  var c=document.getElementById("card");
+  var i=Math.floor(Math.random()*56);
+  var t=T[i];
+  c.className="card";
+  void c.offsetWidth;
+  c.className="card reveal";
+  document.getElementById("num").textContent=i+1;
+  document.getElementById("flag").textContent=t[1];
+  document.getElementById("name").textContent=t[0];
+  var s=t[2], st="";
+  for(var j=0;j<Math.floor(s);j++) st+="★";
+  if(s%1) st+="½";
+  document.getElementById("stars").textContent=st;
+  hist.unshift({n:i+1,name:t[0]});
+  if(hist.length>10) hist.pop();
+  document.getElementById("history").innerHTML=hist.map(function(x){
+    return '<span class="pill">'+x.n+'. '+x.name+'</span>';
+  }).join("");
+}
+</script>
+</body>
+</html>

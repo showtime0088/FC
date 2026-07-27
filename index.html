@@ -2,77 +2,210 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>指尖竞技公会第40届杯赛</title>
 <style>
-  * { margin: 0; padding: 0; box-sizing: border-box; }
-  body {
-    font-family: -apple-system, "PingFang SC", "Helvetica Neue", sans-serif;
-    background: linear-gradient(135deg, #1a0a3e 0%, #2d1566 50%, #1a0a3e 100%);
-    min-height: 100vh; display: flex; flex-direction: column;
-    align-items: center; justify-content: center;
-    color: #fff; user-select: none; -webkit-user-select: none;
-    padding: 20px;
-  }
-  .title { font-size: 22px; font-weight: 600; margin-bottom: 4px; text-align: center; }
-  .subtitle {
-    font-size: 13px; color: rgba(255,255,255,0.5); margin-bottom: 24px;
-    display: flex; align-items: center; gap: 10px; text-align: center;
-  }
-  .subtitle::before, .subtitle::after {
-    content: ""; width: 36px; height: 1px; background: rgba(255,255,255,0.2);
-  }
-  .card {
-    width: 260px; height: 320px; margin: 0 auto 20px;
-    background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.12);
-    border-radius: 20px; cursor: pointer; position: relative;
-    display: flex; flex-direction: column; align-items: center; justify-content: center;
-    transition: transform 0.15s ease, opacity 0.3s ease;
-    backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
-    -webkit-tap-highlight-color: transparent;
-  }
-  .card:active { transform: scale(0.96); }
-  .card.locked { opacity: 0.35; pointer-events: none; }
-  .flag { font-size: 88px; line-height: 1; margin-bottom: 10px; transition: opacity 0.2s; }
-  .num {
-    position: absolute; top: 14px; right: 16px;
-    font-size: 13px; font-weight: 500; color: rgba(255,255,255,0.4);
-    background: rgba(255,255,255,0.08); border-radius: 8px;
-    padding: 2px 10px;
-  }
-  .name { font-size: 22px; font-weight: 600; transition: opacity 0.2s; }
-  .stars { font-size: 14px; color: #f5a623; margin-top: 8px; letter-spacing: 2px; }
-  .ready .flag { opacity: 0.15; }
-  .ready .name { opacity: 0.3; }
-  .hint { font-size: 13px; color: rgba(255,255,255,0.35); margin-bottom: 20px; }
-  .hint.warn { color: #f5a623; font-size: 14px; line-height: 1.6; text-align: center; }
-  .history {
-    display: flex; flex-wrap: wrap; gap: 6px; justify-content: center;
-    max-width: 340px; margin: 0 auto;
-  }
-  .pill {
-    font-size: 12px; padding: 4px 10px; border-radius: 999px;
-    background: rgba(255,255,255,0.08); color: rgba(255,255,255,0.6);
-    border: 1px solid rgba(255,255,255,0.08); white-space: nowrap;
-  }
-  @keyframes pop {
-    0% { transform: scale(0.7); opacity: 0; }
-    100% { transform: scale(1); opacity: 1; }
-  }
-  .reveal .flag, .reveal .name { animation: pop 0.25s ease-out; }
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%;overflow:hidden}
+body{
+  font-family:-apple-system,"PingFang SC","Helvetica Neue",sans-serif;
+  background:#ededed;
+  color:#333;
+  user-select:none;-webkit-user-select:none;
+  -webkit-tap-highlight-color:transparent;
+}
+
+/* 顶部导航栏 */
+.nav{
+  position:fixed;top:0;left:0;right:0;z-index:100;
+  background:linear-gradient(135deg,#2d1566,#4a1a8a);
+  padding-top:env(safe-area-inset-top,20px);
+}
+.nav-inner{
+  height:44px;display:flex;align-items:center;justify-content:center;
+  position:relative;
+}
+.nav-title{color:#fff;font-size:17px;font-weight:600}
+.nav-capsule{
+  position:absolute;right:10px;top:50%;transform:translateY(-50%);
+  display:flex;align-items:center;gap:0;
+  background:rgba(0,0,0,0.25);border:0.5px solid rgba(255,255,255,0.25);
+  border-radius:16px;height:32px;overflow:hidden;
+}
+.nav-capsule span{
+  display:flex;align-items:center;justify-content:center;
+  width:36px;height:32px;color:rgba(255,255,255,0.85);font-size:14px;
+}
+.nav-capsule .sep{width:0.5px;height:18px;background:rgba(255,255,255,0.3)}
+
+/* 主内容 */
+.page{
+  position:fixed;
+  top:calc(44px + env(safe-area-inset-top, 20px));
+  left:0;right:0;
+  bottom:0;
+  overflow-y:auto;-webkit-overflow-scrolling:touch;
+  background:#ededed;
+}
+
+/* 头部横幅 */
+.banner{
+  background:linear-gradient(135deg,#2d1566,#4a1a8a);
+  padding:24px 20px 32px;text-align:center;color:#fff;
+  border-radius:0 0 24px 24px;
+  margin-bottom:-16px;position:relative;z-index:1;
+}
+.banner h1{font-size:20px;font-weight:600;margin-bottom:4px}
+.banner p{font-size:12px;color:rgba(255,255,255,0.55)}
+
+/* 抽签卡片区 */
+.main{padding:28px 16px 16px;position:relative;z-index:2}
+.draw-card{
+  background:#fff;border-radius:16px;
+  padding:28px 20px 24px;text-align:center;
+  box-shadow:0 2px 12px rgba(0,0,0,0.06);
+}
+.draw-area{
+  width:200px;height:220px;margin:0 auto 16px;
+  background:#f7f7f7;border-radius:16px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  position:relative;cursor:pointer;
+  transition:transform 0.15s ease,background 0.15s;
+  border:1px solid #eee;
+}
+.draw-area:active{transform:scale(0.96);background:#f0f0f0}
+.draw-area.locked{opacity:0.35;pointer-events:none}
+.draw-flag{font-size:72px;line-height:1;margin-bottom:8px}
+.draw-num{
+  position:absolute;top:10px;right:12px;
+  font-size:11px;color:#999;background:#ededed;
+  border-radius:6px;padding:2px 8px;
+}
+.draw-name{font-size:18px;font-weight:600;color:#333}
+.draw-stars{font-size:13px;color:#f5a623;margin-top:4px;letter-spacing:1px}
+
+.draw-btn{
+  display:block;width:100%;height:44px;border:none;border-radius:10px;
+  font-size:16px;font-weight:500;color:#fff;cursor:pointer;
+  background:linear-gradient(135deg,#4a1a8a,#6b3fa0);
+  transition:opacity 0.15s;margin-top:16px;
+}
+.draw-btn:active{opacity:0.8}
+.draw-btn:disabled{background:#ccc;color:#999;cursor:not-allowed}
+
+.draw-info{
+  margin-top:12px;font-size:12px;color:#999;line-height:1.6;
+}
+.draw-info.warn{color:#e6770e}
+
+/* 抽签记录 */
+.record{
+  background:#fff;border-radius:16px;
+  margin:12px 16px 24px;padding:16px 20px;
+  box-shadow:0 2px 12px rgba(0,0,0,0.06);
+}
+.record-title{
+  font-size:14px;font-weight:600;color:#333;margin-bottom:12px;
+  display:flex;align-items:center;gap:6px;
+}
+.record-title::before{
+  content:"";display:block;width:3px;height:14px;
+  background:linear-gradient(135deg,#4a1a8a,#6b3fa0);border-radius:2px;
+}
+.record-list{display:flex;flex-wrap:wrap;gap:8px;min-height:24px}
+.record-item{
+  font-size:12px;padding:5px 12px;border-radius:8px;
+  background:#f5f0ff;color:#4a1a8a;font-weight:500;
+  white-space:nowrap;
+}
+.record-empty{font-size:12px;color:#bbb}
+
+/* 规则说明 */
+.rules{
+  background:#fff;border-radius:16px;
+  margin:0 16px 24px;padding:16px 20px;
+  box-shadow:0 2px 12px rgba(0,0,0,0.06);
+}
+.rules-title{
+  font-size:14px;font-weight:600;color:#333;margin-bottom:10px;
+  display:flex;align-items:center;gap:6px;
+}
+.rules-title::before{
+  content:"";display:block;width:3px;height:14px;
+  background:#f5a623;border-radius:2px;
+}
+.rules li{font-size:12px;color:#666;line-height:2;list-style:none;padding-left:12px;position:relative}
+.rules li::before{content:"·";position:absolute;left:0;color:#999}
+
+/* 底部安全区 */
+.safe-bottom{height:env(safe-area-inset-bottom,12px)}
+
+/* 动画 */
+@keyframes pop{
+  0%{transform:scale(0.6);opacity:0}
+  60%{transform:scale(1.05)}
+  100%{transform:scale(1);opacity:1}
+}
+.anim .draw-flag,.anim .draw-name{animation:pop 0.3s ease-out}
 </style>
 </head>
 <body>
-<p class="title">指尖竞技公会第40届杯赛</p>
-<p class="subtitle">随机抽取参赛球队</p>
-<div class="card ready" id="card" onclick="spin()">
-  <div class="num" id="num">?</div>
-  <div class="flag" id="flag">⚽</div>
-  <p class="name" id="name">点击抽取</p>
-  <div class="stars" id="stars"></div>
+
+<!-- 导航栏 -->
+<div class="nav">
+  <div class="nav-inner">
+    <span class="nav-title">指尖竞技公会</span>
+    <div class="nav-capsule">
+      <span>···</span>
+      <div class="sep"></div>
+      <span>○</span>
+    </div>
+  </div>
 </div>
-<p class="hint" id="hint">点击卡片随机抽取球队（5分钟内限2次）</p>
-<div class="history" id="history"></div>
+
+<!-- 页面内容 -->
+<div class="page">
+  <!-- 头部横幅 -->
+  <div class="banner">
+    <h1>第40届杯赛</h1>
+    <p>随机抽取参赛球队</p>
+  </div>
+
+  <!-- 抽签区 -->
+  <div class="main">
+    <div class="draw-card">
+      <div class="draw-area" id="area" onclick="spin()">
+        <div class="draw-num" id="num" style="display:none"></div>
+        <div class="draw-flag" id="flag" style="font-size:48px;color:#ccc">⚽</div>
+        <div class="draw-name" id="name" style="color:#bbb;font-size:15px">点击抽取球队</div>
+        <div class="draw-stars" id="stars"></div>
+      </div>
+      <button class="draw-btn" id="btn" onclick="spin()">抽取球队</button>
+      <div class="draw-info" id="info">每5分钟可抽取2次</div>
+    </div>
+  </div>
+
+  <!-- 抽签记录 -->
+  <div class="record">
+    <div class="record-title">抽签记录</div>
+    <div class="record-list" id="history">
+      <span class="record-empty">暂无记录</span>
+    </div>
+  </div>
+
+  <!-- 规则 -->
+  <div class="rules">
+    <div class="rules-title">抽签规则</div>
+    <ul>
+      <li>共56支经典球队可供抽取</li>
+      <li>每次点击随机抽取一支球队</li>
+      <li>每人每5分钟最多抽取2次</li>
+      <li>冷却结束后自动恢复抽取资格</li>
+    </ul>
+  </div>
+
+  <div class="safe-bottom"></div>
+</div>
 
 <script>
 var T=[
@@ -84,87 +217,78 @@ var T=[
 ["沙特阿拉伯","🇸🇦",3],["波黑","🇧🇦",3],["佛得角群岛","🇨🇻",3],["加纳","🇬🇭",3],["丹麦","🇩🇰",3],["芬兰","🇫🇮",3],["匈牙利","🇭🇺",3],["冰岛","🇮🇸",3],
 ["印度尼西亚","🇮🇩",3],["意大利","🇮🇹",5],["北爱尔兰","🇬🇧",3],["波兰","🇵🇱",3],["爱尔兰","🇮🇪",3],["罗马尼亚","🇷🇴",3],["乌克兰","🇺🇦",3],["威尔士","🏴󠁧󠁢󠁷󠁬󠁳󠁿",3]
 ];
-var hist=[];
-var LIMIT=2, WINDOW=5*60*1000, cdTimer=null;
+var hist=[],LIMIT=2,WINDOW=5*60*1000,cdTimer=null;
 
 function getDraws(){
-  try{
-    var d=JSON.parse(localStorage.getItem("fc40_draws")||"[]");
-    var now=Date.now();
-    return d.filter(function(t){ return now-t<WINDOW; });
-  }catch(e){ return []; }
+  try{var d=JSON.parse(localStorage.getItem("fc40_draws")||"[]");
+  var now=Date.now();return d.filter(function(t){return now-t<WINDOW});}
+  catch(e){return[];}
 }
 function saveDraw(){
-  var d=getDraws();
-  d.push(Date.now());
+  var d=getDraws();d.push(Date.now());
   localStorage.setItem("fc40_draws",JSON.stringify(d));
 }
 function fmtTime(s){
-  var m=Math.floor(s/60), sec=s%60;
-  return m>0 ? m+"分"+sec+"秒" : sec+"秒";
+  var m=Math.floor(s/60),sec=s%60;
+  return m>0?m+"分"+sec+"秒":sec+"秒";
 }
 function updateLock(){
-  var d=getDraws();
-  var hint=document.getElementById("hint");
-  var card=document.getElementById("card");
+  var d=getDraws(),info=document.getElementById("info"),
+      area=document.getElementById("area"),btn=document.getElementById("btn");
   if(d.length>=LIMIT){
     var oldest=d[d.length-LIMIT];
     var wait=Math.ceil((oldest+WINDOW-Date.now())/1000);
     if(wait>0){
-      card.classList.add("locked");
-      hint.className="hint warn";
-      hint.innerHTML="已达上限（5分钟内2次）<br>"+fmtTime(wait)+" 后可再次抽取";
+      area.classList.add("locked");
+      btn.disabled=true;
+      info.className="draw-info warn";
+      info.innerHTML="已达上限 · "+fmtTime(wait)+"后恢复";
       if(!cdTimer){
         cdTimer=setInterval(function(){
           var d2=getDraws();
-          if(d2.length<LIMIT){
-            clearInterval(cdTimer); cdTimer=null;
-            card.classList.remove("locked");
-            hint.className="hint";
-            hint.textContent="点击卡片随机抽取球队（5分钟内限2次）";
-          }else{
-            var o=d2[d2.length-LIMIT];
-            var w=Math.ceil((o+WINDOW-Date.now())/1000);
-            if(w<=0){
-              clearInterval(cdTimer); cdTimer=null;
-              card.classList.remove("locked");
-              hint.className="hint";
-              hint.textContent="点击卡片随机抽取球队（5分钟内限2次）";
-            }else{
-              hint.innerHTML="已达上限（5分钟内2次）<br>"+fmtTime(w)+" 后可再次抽取";
-            }
-          }
+          if(d2.length<LIMIT){unlock();return;}
+          var o=d2[d2.length-LIMIT];
+          var w=Math.ceil((o+WINDOW-Date.now())/1000);
+          if(w<=0){unlock();}
+          else{info.innerHTML="已达上限 · "+fmtTime(w)+"后恢复";}
         },1000);
       }
       return true;
     }
   }
-  card.classList.remove("locked");
-  hint.className="hint";
-  hint.textContent="点击卡片随机抽取球队（5分钟内限2次）";
-  return false;
+  unlock();return false;
+}
+function unlock(){
+  if(cdTimer){clearInterval(cdTimer);cdTimer=null;}
+  document.getElementById("area").classList.remove("locked");
+  document.getElementById("btn").disabled=false;
+  document.getElementById("info").className="draw-info";
+  document.getElementById("info").textContent="每5分钟可抽取2次";
 }
 
 function spin(){
-  if(updateLock()) return;
-  var c=document.getElementById("card");
-  var i=Math.floor(Math.random()*56);
-  var t=T[i];
-  c.className="card";
-  void c.offsetWidth;
-  c.className="card reveal";
-  document.getElementById("num").textContent=i+1;
-  document.getElementById("flag").textContent=t[1];
-  document.getElementById("name").textContent=t[0];
-  var s=t[2], st="";
-  for(var j=0;j<Math.floor(s);j++) st+="★";
-  if(s%1) st+="½";
+  if(updateLock())return;
+  var area=document.getElementById("area");
+  var i=Math.floor(Math.random()*56),t=T[i];
+  area.classList.remove("anim");
+  void area.offsetWidth;
+  area.classList.add("anim");
+  document.getElementById("num").style.display="";
+  document.getElementById("num").textContent="No."+String(i+1);
+  var fl=document.getElementById("flag");
+  fl.textContent=t[1];fl.style.fontSize="72px";fl.style.color="";
+  var nm=document.getElementById("name");
+  nm.textContent=t[0];nm.style.color="#333";nm.style.fontSize="18px";
+  var s=t[2],st="";
+  for(var j=0;j<Math.floor(s);j++)st+="★";
+  if(s%1)st+="½";
   document.getElementById("stars").textContent=st;
   saveDraw();
   hist.unshift({n:i+1,name:t[0]});
-  if(hist.length>10) hist.pop();
-  document.getElementById("history").innerHTML=hist.map(function(x){
-    return '<span class="pill">'+x.n+'. '+x.name+'</span>';
+  if(hist.length>10)hist.pop();
+  var h=document.getElementById("history");
+  h.innerHTML=hist.map(function(x){
+    return '<span class="record-item">'+x.n+'. '+x.name+'</span>';
   }).join("");
   updateLock();
 }

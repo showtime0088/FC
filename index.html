@@ -27,11 +27,12 @@
     background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.12);
     border-radius: 20px; cursor: pointer; position: relative;
     display: flex; flex-direction: column; align-items: center; justify-content: center;
-    transition: transform 0.15s ease; backdrop-filter: blur(10px);
-    -webkit-backdrop-filter: blur(10px);
+    transition: transform 0.15s ease, opacity 0.3s ease;
+    backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
     -webkit-tap-highlight-color: transparent;
   }
   .card:active { transform: scale(0.96); }
+  .card.locked { opacity: 0.35; pointer-events: none; }
   .flag { font-size: 88px; line-height: 1; margin-bottom: 10px; transition: opacity 0.2s; }
   .num {
     position: absolute; top: 14px; right: 16px;
@@ -44,6 +45,7 @@
   .ready .flag { opacity: 0.15; }
   .ready .name { opacity: 0.3; }
   .hint { font-size: 13px; color: rgba(255,255,255,0.35); margin-bottom: 20px; }
+  .hint.warn { color: #f5a623; font-size: 14px; line-height: 1.6; text-align: center; }
   .history {
     display: flex; flex-wrap: wrap; gap: 6px; justify-content: center;
     max-width: 340px; margin: 0 auto;
@@ -69,7 +71,7 @@
   <p class="name" id="name">点击抽取</p>
   <div class="stars" id="stars"></div>
 </div>
-<p class="hint">点击卡片随机抽取球队</p>
+<p class="hint" id="hint">点击卡片随机抽取球队（5分钟内限2次）</p>
 <div class="history" id="history"></div>
 
 <script>
@@ -83,7 +85,68 @@ var T=[
 ["印度尼西亚","🇮🇩",3],["意大利","🇮🇹",5],["北爱尔兰","🇬🇧",3],["波兰","🇵🇱",3],["爱尔兰","🇮🇪",3],["罗马尼亚","🇷🇴",3],["乌克兰","🇺🇦",3],["威尔士","🏴󠁧󠁢󠁷󠁬󠁳󠁿",3]
 ];
 var hist=[];
+var LIMIT=2, WINDOW=5*60*1000, cdTimer=null;
+
+function getDraws(){
+  try{
+    var d=JSON.parse(localStorage.getItem("fc40_draws")||"[]");
+    var now=Date.now();
+    return d.filter(function(t){ return now-t<WINDOW; });
+  }catch(e){ return []; }
+}
+function saveDraw(){
+  var d=getDraws();
+  d.push(Date.now());
+  localStorage.setItem("fc40_draws",JSON.stringify(d));
+}
+function fmtTime(s){
+  var m=Math.floor(s/60), sec=s%60;
+  return m>0 ? m+"分"+sec+"秒" : sec+"秒";
+}
+function updateLock(){
+  var d=getDraws();
+  var hint=document.getElementById("hint");
+  var card=document.getElementById("card");
+  if(d.length>=LIMIT){
+    var oldest=d[d.length-LIMIT];
+    var wait=Math.ceil((oldest+WINDOW-Date.now())/1000);
+    if(wait>0){
+      card.classList.add("locked");
+      hint.className="hint warn";
+      hint.innerHTML="已达上限（5分钟内2次）<br>"+fmtTime(wait)+" 后可再次抽取";
+      if(!cdTimer){
+        cdTimer=setInterval(function(){
+          var d2=getDraws();
+          if(d2.length<LIMIT){
+            clearInterval(cdTimer); cdTimer=null;
+            card.classList.remove("locked");
+            hint.className="hint";
+            hint.textContent="点击卡片随机抽取球队（5分钟内限2次）";
+          }else{
+            var o=d2[d2.length-LIMIT];
+            var w=Math.ceil((o+WINDOW-Date.now())/1000);
+            if(w<=0){
+              clearInterval(cdTimer); cdTimer=null;
+              card.classList.remove("locked");
+              hint.className="hint";
+              hint.textContent="点击卡片随机抽取球队（5分钟内限2次）";
+            }else{
+              hint.innerHTML="已达上限（5分钟内2次）<br>"+fmtTime(w)+" 后可再次抽取";
+            }
+          }
+        },1000);
+      }
+      return true;
+    }
+  }
+  card.classList.remove("locked");
+  hint.className="hint";
+  hint.textContent="点击卡片随机抽取球队（5分钟内限2次）";
+  return false;
+}
+
 function spin(){
+  if(updateLock()) return;
   var c=document.getElementById("card");
   var i=Math.floor(Math.random()*56);
   var t=T[i];
@@ -97,12 +160,15 @@ function spin(){
   for(var j=0;j<Math.floor(s);j++) st+="★";
   if(s%1) st+="½";
   document.getElementById("stars").textContent=st;
+  saveDraw();
   hist.unshift({n:i+1,name:t[0]});
   if(hist.length>10) hist.pop();
   document.getElementById("history").innerHTML=hist.map(function(x){
     return '<span class="pill">'+x.n+'. '+x.name+'</span>';
   }).join("");
+  updateLock();
 }
+updateLock();
 </script>
 </body>
 </html>
